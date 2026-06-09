@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Movimentação de Estoque - Café Aroma e Sabor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f5f5;
+        }
+
+        header {
+            background: linear-gradient(135deg, #8B4513 0%, #D2691E 100%);
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        nav {
+            background-color: #6B3410;
+            padding: 0;
+        }
+
+        nav ul {
+            list-style: none;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        nav li {
+            margin: 0;
+        }
+
+        nav a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+            transition: background-color 0.3s;
+            border-right: 1px solid #8B4513;
+        }
+
+        nav a:last-child {
+            border-right: none;
+        }
+
+        nav a:hover {
+            background-color: #8B4513;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .page-title {
+            color: #8B4513;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .section {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .section h3 {
+            color: #8B4513;
+            margin-bottom: 15px;
+            font-size: 20px;
+            border-bottom: 2px solid #D2691E;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #333;
+            font-weight: 500;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #8B4513;
+            box-shadow: 0 0 5px rgba(139, 69, 19, 0.3);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .btn-submit {
+            background-color: #8B4513;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background-color: #6B3410;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            margin-top: 15px;
+        }
+
+        table thead {
+            background-color: #8B4513;
+            color: white;
+        }
+
+        table th {
+            padding: 12px;
+            text-align: left;
+            font-weight: bold;
+        }
+
+        table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+        }
+
+        table tr:hover {
+            background-color: #f9f9f9;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #666;
+            padding: 20px;
+        }
+
+        footer {
+            background-color: #6B3410;
+            color: white;
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>☕ Café Aroma e Sabor</h1>
+        <p>Gerenciamento de Café e Estoque</p>
+    </header>
+
+    <nav>
+        <ul>
+            <li><a th:href="@{/home}">Home</a></li>
+            <li><a th:href="@{/produto}">Produtos</a></li>
+            <li><a th:href="@{/estoque}">Estoque</a></li>
+            <li><a th:href="@{/login}">Sair</a></li>
+        </ul>
+    </nav>
+
+    <div class="container">
+        <h2 class="page-title">📊 Movimentação de Estoque</h2>
+
+        <div class="section">
+            <h3>➕ Entrada de Produto</h3>
+            <form th:action="@{/estoque/registrar-movimentacao}" method="post">
+                <input type="hidden" name="tipo" value="entrada">
+
+                <div class="form-group">
+                    <label for="produto">Selecione o Produto:</label>
+                    <select id="produto" name="produtoId" required>
+                        <option value="">-- Selecione um produto --</option>
+                        <option th:each="produto : ${produtos}"
+                                th:value="${produto.id}"
+                                th:text="${produto.nome + ' - Estoque: ' + produto.quantidadeEstoque}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantidade_entrada">Quantidade:</label>
+                    <input type="number" id="quantidade_entrada" name="quantidade" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="observacao_entrada">Observações:</label>
+                    <textarea id="observacao_entrada" name="observacao"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-submit">✅ Registrar Entrada</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h3>➖ Saída de Produto</h3>
+            <form th:action="@{/estoque/registrar-movimentacao}" method="post">
+                <input type="hidden" name="tipo" value="saida">
+
+                <div class="form-group">
+                    <label for="produto_saida">Selecione o Produto:</label>
+                    <select id="produto_saida" name="produtoId" required>
+                        <option value="">-- Selecione um produto --</option>
+                        <option th:each="produto : ${produtos}"
+                                th:value="${produto.id}"
+                                th:text="${produto.nome + ' - Estoque: ' + produto.quantidadeEstoque}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="quantidade_saida">Quantidade:</label>
+                    <input type="number" id="quantidade_saida" name="quantidade" min="1" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="observacao_saida">Observações:</label>
+                    <textarea id="observacao_saida" name="observacao"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-submit">✅ Registrar Saída</button>
+            </form>
+        </div>
+
+        <div class="section">
+            <h3>📋 Histórico de Movimentações</h3>
+            <div th:if="${#lists.isEmpty(movimentacoes)}" class="empty-message">
+                <p>Nenhuma movimentação registrada no momento.</p>
+            </div>
+
+            <table th:if="${!#lists.isEmpty(movimentacoes)}">
+                <thead>
+                    <tr>
+                        <th>Data/Hora</th>
+                        <th>Tipo</th>
+                        <th>Produto</th>
+                        <th>Quantidade</th>
+                        <th>Observações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="mov : ${movimentacoes}">
+                        <td th:text="${#temporals.format(mov.dataHora, 'dd/MM/yyyy HH:mm')}">01/06/2026 10:30</td>
+                        <td th:text="${mov.tipo}">ENTRADA</td>
+                        <td th:text="${mov.produto.nome}">Café Premium</td>
+                        <td th:text="${mov.quantidade}">50</td>
+                        <td th:text="${mov.observacao}">Compra fornecedor</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Café Aroma e Sabor. Todos os direitos reservados.</p>
+    </footer>
+</body>
+</html>
+

@@ -305,3 +305,4 @@ Este projeto foi desenvolvido para fins educacionais.
 **Versão**: 0.0.1-SNAPSHOT
 **Última Atualização**: Junho de 2026
 
+# CafeAromaESabor
